@@ -449,6 +449,8 @@ static BOOL WCDNavItemHasTextTitle(UIView *view) {
 }
 
 static CGSize WCDPadNavButtonSize(UIView *view, CGSize orig) {
+    // iOS 26+: leave the native bar item size alone (experimental misalignment fix)
+    if (!WCDIsBelowIOS26()) return orig;
     if (!WCDIsInsideNavigationButtonBar(view)) return orig;
     NSString *cls = NSStringFromClass(view.class);
     if ([cls containsString:@"TitleView"]) return orig;
@@ -472,6 +474,12 @@ static CGSize WCDHookBarItemSizeThatFits(id self, SEL selector, CGSize size) {
 
 static void WCDEnhanceBarItemView(UIView *barItem) {
     if (!barItem) return;
+    // iOS 26+: no extra glass or re-centering on nav bar items (experimental misalignment fix)
+    if (!WCDIsBelowIOS26()) {
+        UIView *oldGlass = [barItem viewWithTag:WCDFauxGlassTag];
+        if ([oldGlass isKindOfClass:WCDFauxGlassView.class]) [oldGlass removeFromSuperview];
+        return;
+    }
     if (barItem.hidden || !WCDIsInsideNavigationButtonBar(barItem)) {
         UIView *oldGlass = [barItem viewWithTag:WCDFauxGlassTag];
         if ([oldGlass isKindOfClass:WCDFauxGlassView.class]) {
