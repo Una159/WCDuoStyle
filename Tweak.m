@@ -995,6 +995,9 @@ static UIControl *WCDFindSearchBackControl(UIView *view, NSUInteger depth, BOOL 
 static char WCDSearchNavGlassKey;
 
 static void WCDMountSearchBackGlass(UIView *item, UIView *bar) {
+    // iOS 26+: do not mount an extra capsule behind the search page back button
+    // (experimental misalignment fix, v2)
+    if (!WCDIsBelowIOS26()) return;
     if (!WCDViewIsVisibleIn(item, bar) || CGRectIsEmpty(item.bounds)) return;
     UIView *host = item;
     for (UIView *ancestor = host; ancestor && ancestor != bar; ancestor = ancestor.superview) {
